@@ -1,47 +1,60 @@
 .root {
   display: flex;
-  border-radius: 2px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
 }
 
 .chart {
-  width: 300px;
-  height: 300px;
+  width: 360px;
+  max-width: 100%;
+  aspect-ratio: 1;
 }
 
 .legend {
-  margin-left: 24px;
+  flex: 1 1 320px;
+  max-width: 600px;
   max-height: 600px;
   overflow: auto;
   background: #fff;
-  padding: 12px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  box-shadow: 0 2px 1px -1px #0003, 0 1px 1px #00000024, 0 1px 3px #0000001f;
+  --mdc-text-button-container-height: 28px;
+}
+
+.total {
+  font-weight: 500;
+  margin-bottom: 8px;
 }
 
 .item {
   display: flex;
   align-items: center;
-  margin-top: 10px;
-
-  & + & {
-    margin-top: 4px;
-  }
+  min-height: 32px;
 }
 
 .color {
-  display: inline-block;
+  flex: none;
   width: 20px;
   height: 16px;
+  border-radius: 2px;
 }
 
 .percent {
-  margin-left: 4px;
-  width: 52px;
+  flex: none;
+  margin-left: 8px;
+  width: 56px;
 }
 
 .title {
   margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .details {
-  line-height: 24px;
-  margin: -6px 0 -6px auto;
+  flex: none;
+  margin-left: auto;
 }

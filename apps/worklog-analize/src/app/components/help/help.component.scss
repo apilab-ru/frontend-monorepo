@@ -1,24 +1,26 @@
-.script-export {
-  margin: 0 0 0;
-  width: 660px;
-  height: 182px;
-  padding: 15px;
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
 }
 
 .row {
   display: flex;
   flex-direction: column;
-
-  & + & {
-    margin-left: 24px;
-  }
+  flex: 1 1 420px;
+  min-width: 0;
 }
 
-.help {
-  display: flex;
+.script-export {
+  width: 100%;
+  height: 200px;
+  box-sizing: border-box;
+  padding: 15px;
+  font-family: monospace;
 }
 
 .help-image {
+  max-width: 100%;
   width: 450px;
   margin-top: 10px;
 }

@@ -19,7 +19,7 @@ All apps use one shared FTP account. Configure it once in
 - Repository secret `FTP_PASSWORD`: the `sites_deploy` FTP account password from
   `/root/.config/apilab-deploy/ftp.json`. Do not use the root SSH password.
 - Optional repository variables `FTP_SERVER` and `FTP_USERNAME`: override the
-  defaults `ftp://92.53.119.95` and `sites_deploy` for all apps.
+  defaults `ftp://107.173.165.46` and `sites_deploy` for all apps.
 
 Existing repository secrets `FTP_SERVER` and `FTP_USERNAME` also work and take
 precedence over repository variables. The workflows use repository settings;
@@ -54,7 +54,7 @@ the previous working FTP synchronization behavior is retained.
 
 ## Server configuration
 
-The existing vsftpd service on `92.53.119.95` provides FTP access. The
+The existing vsftpd service on `107.173.165.46` provides FTP access. The
 `sites_deploy` account is confined to `/var/www`, has no interactive shell,
 and belongs to the existing `loader` group. Website document roots owned by
 that group allow group writes; directories inherit the group for new uploads.

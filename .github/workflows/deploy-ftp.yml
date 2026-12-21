@@ -11,7 +11,7 @@ on:
         type: string
       ftp_server:
         type: string
-        default: ftp://92.53.119.95
+        default: ftp://107.173.165.46
       ftp_username:
         type: string
         default: sites_deploy

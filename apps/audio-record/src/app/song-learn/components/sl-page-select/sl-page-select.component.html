@@ -5,7 +5,7 @@
       <input matInput type="text" [ngModel]="search$ | async" (ngModelChange)="onFilterChange($event)">
       <button
         *ngIf="search$ | async"
-        mat-button matSuffix
+        matSuffix
         mat-icon-button
         aria-label="Clear"
         (click)="onFilterChange('')"

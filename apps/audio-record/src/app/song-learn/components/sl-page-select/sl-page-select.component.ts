@@ -8,6 +8,7 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'sl-page-select',
+  standalone: false,
   templateUrl: './sl-page-select.component.html',
   styleUrls: ['./sl-page-select.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

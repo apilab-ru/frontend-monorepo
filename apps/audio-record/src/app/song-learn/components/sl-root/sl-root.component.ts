@@ -3,6 +3,7 @@ import { MENU } from '../../song-learn-routing.module';
 
 @Component({
   selector: 'sl-root',
+  standalone: false,
   templateUrl: './sl-root.component.html',
   styleUrls: ['./sl-root.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

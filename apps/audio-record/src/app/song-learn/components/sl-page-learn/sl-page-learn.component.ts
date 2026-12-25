@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'sl-page-learn',
+  standalone: false,
   templateUrl: './sl-page-learn.component.html',
   styleUrls: ['./sl-page-learn.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

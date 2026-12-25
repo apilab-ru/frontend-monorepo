@@ -9,7 +9,7 @@ import { Song } from '../interface';
 import { getCompleteObservable, runInZone } from '../helpers';
 import { levenshtein } from './helpers';
 import { COMMAND_SKIP } from '../consts/commands';
-import { ToastrService } from 'ngx-toastr';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 interface LyricsConfig {
   sayHitPercent: boolean;
@@ -41,7 +41,7 @@ export class LyricsService {
     private recognitionService: RecognitionService,
     private audioControlService: AudioControlService,
     private ngZone: NgZone,
-    private toastr: ToastrService,
+    private snackBar: MatSnackBar,
   ) {
     this.currentSpeech$ = this.recognitionService.currentSpeech$;
     this.currentStep$ = this.currentStep.asObservable();
@@ -146,13 +146,13 @@ export class LyricsService {
         }
 
         if (diff > allowable) {
-          this.toastr.error(`Try again, errors: ${diff} / ${allowable} `);
+          this.notify(`Try again, errors: ${diff} / ${allowable} `, 'error');
           return this.checkAndTray(song, step, tryNumber + 1);
         } else {
           const percent = Math.ceil((1 - +(diff / line.length).toFixed(2)) * 100);
           const score = Math.ceil(percent / 10);
           this.ngZone.run(() => {
-            this.toastr.success('Success! You score: ' + score);
+            this.notify('Success! You score: ' + score, 'success');
           });
 
           let sayComplete$: Observable<void>;
@@ -169,6 +169,15 @@ export class LyricsService {
         }
       }),
     );
+  }
+
+  private notify(message: string, type: 'success' | 'error'): void {
+    this.snackBar.open(message, undefined, {
+      duration: 5000,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+      panelClass: `snack-${type}`,
+    });
   }
 
   private clearLine(line: string): string {

@@ -11,6 +11,7 @@ import { SpeechService } from '../../services/speech.service';
 @UntilDestroy()
 @Component({
   selector: 'sl-song-progress',
+  standalone: false,
   templateUrl: './song-progress.component.html',
   styleUrls: ['./song-progress.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

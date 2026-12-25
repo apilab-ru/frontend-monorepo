@@ -1,13 +1,14 @@
 <mat-form-field class="song-field">
   <mat-label>Song</mat-label>
-  <mat-select [ngModel]="currentSongId$ | async" (ngModelChange)="selectSong($event)">
-    <mat-option *ngFor="let song of songs$ | async" [value]="song.id">
-      {{ song.name }} / {{ song.artist }}
-    </mat-option>
+  <mat-select [value]="currentSongId()" (selectionChange)="selectSong($event.value)">
+    @for (song of songs(); track song.id) {
+      <mat-option [value]="song.id">
+        {{ song.name }} / {{ song.artist }}
+      </mat-option>
+    }
   </mat-select>
 </mat-form-field>
 
-<sl-song-progress
-  *ngIf="currentSong$ | async"
-  [currentSong]="currentSong$ | async"
-></sl-song-progress>
+@if (currentSong(); as song) {
+  <sl-song-progress [song]="song" />
+}

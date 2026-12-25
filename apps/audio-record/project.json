@@ -17,7 +17,6 @@
         },
         "index": "apps/audio-record/src/index.html",
         "browser": "apps/audio-record/src/main.ts",
-        "polyfills": ["zone.js"],
         "tsConfig": "apps/audio-record/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "baseHref": "/record/",
@@ -51,12 +50,6 @@
             }
           ],
           "outputHashing": "all",
-          "fileReplacements": [
-            {
-              "replace": "apps/audio-record/src/environments/environment.ts",
-              "with": "apps/audio-record/src/environments/environment.prod.ts"
-            }
-          ],
           "serviceWorker": "apps/audio-record/ngsw-config.json"
         },
         "development": {
@@ -72,6 +65,7 @@
       "defaultConfiguration": "development",
       "continuous": true,
       "options": {
+        "host": "0.0.0.0",
         "port": 443,
         "ssl": true,
         "allowedHosts": true

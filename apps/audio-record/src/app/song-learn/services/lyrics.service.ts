@@ -1,174 +1,78 @@
-import { Injectable, NgZone } from '@angular/core';
-import { BehaviorSubject, combineLatest, Observable, of, ReplaySubject } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
+import { Observable, of, switchMap } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { SpeechService } from './speech.service';
 import { RecognitionService } from './recognition.service';
-import { ALLOWABLE_ERROR_MIN_COUNT, ALLOWABLE_ERROR_PERCENTS, AUDIO_BEEP, Lang, SpeechSpeed } from '../const';
-import { filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
 import { AudioControlService } from './audio-control.service';
-import { Song } from '../interface';
-import { getCompleteObservable, runInZone } from '../helpers';
-import { levenshtein } from './helpers';
+import { clearLine, levenshtein } from './helpers';
+import { ALLOWABLE_ERROR_MIN_COUNT, ALLOWABLE_ERROR_PERCENTS, AUDIO_BEEP, Lang, SpeechSpeed } from '../const';
 import { COMMAND_SKIP } from '../consts/commands';
-import { MatSnackBar } from '@angular/material/snack-bar';
-
-interface LyricsConfig {
-  sayHitPercent: boolean;
-  sayIntro: boolean;
-}
+import { LyricsConfig, Song } from '../interface';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LyricsService {
-  currentSpeech$: Observable<string>;
-  currentStep$: Observable<number>;
-  isProgress$: Observable<boolean>;
-
-  config: LyricsConfig = {
+  config = signal<LyricsConfig>({
     sayHitPercent: false,
     sayIntro: false,
-  };
+  });
 
-  private allowableErrorPercents = ALLOWABLE_ERROR_PERCENTS;
-  private allowableErrorMinCount = ALLOWABLE_ERROR_MIN_COUNT;
+  private speechService = inject(SpeechService);
+  private recognitionService = inject(RecognitionService);
+  private audioControlService = inject(AudioControlService);
+  private snackBar = inject(MatSnackBar);
 
-  private currentStep = new BehaviorSubject<number>(1);
-  private isProgress = new BehaviorSubject<boolean>(false);
-  private currentSong$ = new BehaviorSubject<Song | null>(null);
-
-  constructor(
-    private speechService: SpeechService,
-    private recognitionService: RecognitionService,
-    private audioControlService: AudioControlService,
-    private ngZone: NgZone,
-    private snackBar: MatSnackBar,
-  ) {
-    this.currentSpeech$ = this.recognitionService.currentSpeech$;
-    this.currentStep$ = this.currentStep.asObservable();
-    this.isProgress$ = this.isProgress.asObservable();
-    this.init();
+  updateConfig(patch: Partial<LyricsConfig>): void {
+    this.config.update((config) => ({ ...config, ...patch }));
   }
 
-  start(): void {
-    this.speechService.stop();
-    this.recognitionService.stop();
-    this.isProgress.next(true);
-  }
-
-  stop(): void {
-    this.isProgress.next(false);
-    this.speechService.stop();
-  }
-
-  setStep(step: number): void {
-    this.speechService.stop();
-    this.currentStep.next(step);
-  }
-
-  increaseStep(): void {
-    const step = this.currentStep.getValue() + 1;
-    if (step - 1 < this.currentSong$.getValue().translate?.length) {
-      this.currentStep.next(step);
-    }
-  }
-
-  decreaseStep(): void {
-    const step = this.currentStep.getValue() - 1;
-    if (step > 0) {
-      this.currentStep.next(step);
-    }
-  }
-
-  setSong(song: Song): void {
-    this.currentSong$.next(song);
-    this.currentStep.next(1);
-    this.isProgress.next(false);
-  }
-
-  skip(): void {
-    if (this.recognitionService.isRecognizing) {
-      this.recognitionService.stop();
-      this.increaseStep();
-    } else {
-      this.speechService.stop();
-    }
-  }
-
-  private init(): void {
-    combineLatest([
-      this.currentSong$,
-      this.isProgress$,
-      this.currentStep$,
-    ]).pipe(
-      filter(([song]) => !!song),
-      map(([song, isProgress, step]) => ({ song, isProgress, step })),
-      runInZone(this.ngZone),
-      switchMap(({ song, isProgress, step }) => !isProgress ? of(undefined) : this.iteration(song, step))
-    ).subscribe();
-  }
-
-  private iteration(song: Song, step: number): Observable<void> {
+  /** Reads a line with its translation, then listens until the user repeats it or skips it. */
+  practiceLine(song: Song, step: number): Observable<void> {
     return this.speechService.say(song.original[step - 1], Lang.en, SpeechSpeed.slow).pipe(
-      switchMap(() => {
-        return this.speechService.say(song.translate[step - 1], Lang.ru, SpeechSpeed.normal);
-      }),
-      switchMap(() => this.checkAndTray(song, step)),
+      switchMap(() => this.speechService.say(song.translate[step - 1], Lang.ru, SpeechSpeed.normal)),
+      switchMap(() => this.tryLine(song, step)),
     );
   }
 
-  private checkAndTray(song: Song, step: number, tryNumber = 1): Observable<void> {
-    const line = this.clearLine(song.original[step - 1]);
+  private tryLine(song: Song, step: number, tryNumber = 1): Observable<void> {
+    const line = clearLine(song.original[step - 1]);
+    const intro$ = step === 1 && tryNumber === 1 && this.config().sayIntro
+      ? this.speechService.say('Please try to say it after the beep', Lang.en)
+      : of(undefined);
 
-    const say$ = ((step === 1 && tryNumber === 1 && this.config.sayIntro)
-        ? this.speechService.say('Please tray to say after pik', Lang.en)
-        : getCompleteObservable()
-    );
-
-    return say$.pipe(
+    return intro$.pipe(
       switchMap(() => this.speechService.say(line, Lang.en)),
       switchMap(() => this.audioControlService.play(AUDIO_BEEP)),
-      tap(() => this.recognitionService.start()),
-      runInZone(this.ngZone),
-      switchMap(() => this.recognitionService.listening$),
-      switchMap(speechRes => {
-        const speech = this.clearLine(speechRes);
-        this.recognitionService.stop();
-        const diff = levenshtein(speech, line);
-        const allowable = Math.max(
-          Math.ceil(line.length * this.allowableErrorPercents / 100),
-          this.allowableErrorMinCount,
-        );
-
-        if (COMMAND_SKIP === speech) {
-          return this.speechService.say(`You skip step ${step}`).pipe(
-            map(() => this.currentStep.next(step + 1)),
-          );
-        }
-
-        if (diff > allowable) {
-          this.notify(`Try again, errors: ${diff} / ${allowable} `, 'error');
-          return this.checkAndTray(song, step, tryNumber + 1);
-        } else {
-          const percent = Math.ceil((1 - +(diff / line.length).toFixed(2)) * 100);
-          const score = Math.ceil(percent / 10);
-          this.ngZone.run(() => {
-            this.notify('Success! You score: ' + score, 'success');
-          });
-
-          let sayComplete$: Observable<void>;
-          if (this.config.sayHitPercent) {
-            sayComplete$ = this.speechService.say(`Hit in ${percent} percent`);
-          } else {
-            sayComplete$ = getCompleteObservable();
-          }
-
-          return sayComplete$.pipe(
-            runInZone(this.ngZone),
-            map(() => this.currentStep.next(step + 1)),
-          );
-        }
-      }),
+      switchMap(() => this.recognitionService.listen()),
+      switchMap((speech) => this.checkSpeech(song, step, tryNumber, line, clearLine(speech))),
     );
+  }
+
+  private checkSpeech(song: Song, step: number, tryNumber: number, line: string, speech: string): Observable<void> {
+    if (speech === COMMAND_SKIP) {
+      return this.speechService.say(`You skip step ${step}`);
+    }
+
+    const diff = levenshtein(speech, line);
+    const allowable = Math.max(
+      Math.ceil(line.length * ALLOWABLE_ERROR_PERCENTS / 100),
+      ALLOWABLE_ERROR_MIN_COUNT,
+    );
+
+    if (diff > allowable) {
+      this.notify(`Try again, errors: ${diff} / ${allowable}`, 'error');
+
+      return this.tryLine(song, step, tryNumber + 1);
+    }
+
+    const percent = Math.ceil((1 - +(diff / line.length).toFixed(2)) * 100);
+
+    this.notify(`Success! You score: ${Math.ceil(percent / 10)}`, 'success');
+
+    return this.config().sayHitPercent
+      ? this.speechService.say(`Hit in ${percent} percent`)
+      : of(undefined);
   }
 
   private notify(message: string, type: 'success' | 'error'): void {
@@ -179,9 +83,4 @@ export class LyricsService {
       panelClass: `snack-${type}`,
     });
   }
-
-  private clearLine(line: string): string {
-    return line.replace(/([^A-Za-z\s']*)/g, '').trim();
-  }
-
 }

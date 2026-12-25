@@ -6,5 +6,5 @@
 И с помощью SpeechRecognition и метода Расстояния Левенштейна анализируется точность сказанного с текстом песни.
 
 # Development
-use `npx nx serve audio-record` for start dev server
-use `npx nx build audio-record` for build application
+use `npm run audio-record:start` for start dev server (https://localhost/record/)
+use `npm run audio-record:build` for build application (output: `dist/apps/audio-record`)

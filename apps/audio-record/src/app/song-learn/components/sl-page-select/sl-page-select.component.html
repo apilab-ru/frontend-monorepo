@@ -2,41 +2,39 @@
   <div class="search-box">
     <mat-form-field class="search-field">
       <mat-label>Search song by title or artist</mat-label>
-      <input matInput type="text" [ngModel]="search$ | async" (ngModelChange)="onFilterChange($event)">
-      <button
-        *ngIf="search$ | async"
-        matSuffix
-        mat-icon-button
-        aria-label="Clear"
-        (click)="onFilterChange('')"
-      >
-        <mat-icon>close</mat-icon>
-      </button>
+      <input #searchInput matInput type="text" [value]="search()" (input)="search.set(searchInput.value)">
+      @if (search()) {
+        <button matSuffix matIconButton type="button" aria-label="Clear" (click)="search.set('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </mat-form-field>
+
     <div class="list">
-      <div
-        *ngFor="let item of songs$ | async"
-        (click)="selectSong(item)"
-        class="item"
-        [class.-selected]="(currentSong$ | async)?.id === item.id"
-      >
-        <img class="album" [src]="'./assets/songs/album/' + item.cover">
-        <div class="info">
-          <div class="name">{{ item.name }}</div>
-          <div class="artist">{{ item.artist }}</div>
-        </div>
+      @for (song of songs(); track song.id) {
+        <button
+          class="item"
+          type="button"
+          [class.-selected]="currentSong()?.id === song.id"
+          (click)="selectSong(song)"
+        >
+          <img class="album" [src]="coversPath + song.cover" [alt]="song.name + ' cover'">
+          <span class="info">
+            <span class="name">{{ song.name }}</span>
+            <span class="artist">{{ song.artist }}</span>
+          </span>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (currentSong(); as song) {
+    <div class="song-box">
+      <div class="info">
+        <div class="name">{{ song.name }}</div>
+        <div class="artist">{{ song.artist }}</div>
       </div>
+      <sl-song-progress [song]="song" />
     </div>
-  </div>
-  <div *ngIf="currentSong$ | async as currentSong" class="song-box">
-    <div class="info">
-      <div class="name">{{ currentSong.name }}</div>
-      <div class="artist">{{ currentSong.artist }}</div>
-    </div>
-    <sl-song-progress
-
-      [currentSong]="currentSong"
-    ></sl-song-progress>
-  </div>
+  }
 </div>
-

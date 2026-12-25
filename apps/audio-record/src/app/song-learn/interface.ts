@@ -1,5 +1,3 @@
-import { Route } from '@angular/router';
-
 export interface Song {
   id: number;
   name: string;
@@ -9,8 +7,12 @@ export interface Song {
   translate: string[];
 }
 
-export interface MenuItem extends Route {
-  data: {
-    name: string;
-  }
+export interface MenuItem {
+  path: string;
+  name: string;
+}
+
+export interface LyricsConfig {
+  sayHitPercent: boolean;
+  sayIntro: boolean;
 }

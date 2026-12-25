@@ -23,6 +23,7 @@ export default [
           style: 'kebab-case',
         },
       ],
+      '@typescript-eslint/no-non-null-assertion': 'off',
     },
   },
   ...nx.configs['flat/angular-template'],

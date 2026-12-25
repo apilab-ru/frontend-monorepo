@@ -1,1 +1,21 @@
-<sl-root></sl-root>
+<div class="root">
+  <div class="container">
+    <nav class="header">
+      @for (item of menu; track item.path) {
+        <a
+          class="link"
+          matButton="elevated"
+          color="primary"
+          [routerLink]="item.path"
+          routerLinkActive="-active"
+        >
+          {{ item.name }}
+        </a>
+      }
+    </nav>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

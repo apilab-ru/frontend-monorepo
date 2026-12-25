@@ -1,38 +1,34 @@
-import { Injectable, NgZone } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { Lang, SpeechSpeed } from '../const';
-import { runInZone } from '../helpers';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SpeechService {
-  constructor(
-    private ngZone: NgZone,
-  ) {
-  }
-
+  /** Completes when the message has been spoken or speech was cancelled via {@link stop}. */
   say(message: string, lang: Lang = Lang.en, speed: SpeechSpeed = SpeechSpeed.slow): Observable<void> {
-    const speaker = new SpeechSynthesisUtterance();
-    speaker.lang = lang;
-    speaker.rate = speed;
-    speaker.text = message;
-
-    return new Observable<void>(subject => {
-      speaker.onend = () => {
-        subject.next();
-        subject.complete();
+    return new Observable<void>((subscriber) => {
+      const utterance = new SpeechSynthesisUtterance(message);
+      const finish = (): void => {
+        subscriber.next();
+        subscriber.complete();
       };
-      window.speechSynthesis.speak(speaker);
+
+      utterance.lang = lang;
+      utterance.rate = speed;
+      utterance.onend = finish;
+      utterance.onerror = finish;
+      speechSynthesis.speak(utterance);
 
       return () => {
-        console.log('xxx stop', message);
-        // this.stop();
+        utterance.onend = null;
+        utterance.onerror = null;
       };
-    }).pipe(runInZone(this.ngZone));
+    });
   }
 
-  stop(): Observable<void> {
-    return of(window.speechSynthesis.cancel());
+  stop(): void {
+    speechSynthesis.cancel();
   }
 }

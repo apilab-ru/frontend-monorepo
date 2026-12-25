@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ALLOWABLE_ERROR_MIN_COUNT, ALLOWABLE_ERROR_PERCENTS } from '../../const';
+import { COMMAND_SKIP } from '../../consts/commands';
 
 @Component({
   selector: 'sl-intro-page',
-  standalone: false,
   templateUrl: './intro-page.component.html',
   styleUrls: ['./intro-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -11,4 +11,5 @@ import { ALLOWABLE_ERROR_MIN_COUNT, ALLOWABLE_ERROR_PERCENTS } from '../../const
 export class IntroPageComponent {
   allowableErrorPercents = ALLOWABLE_ERROR_PERCENTS;
   allowableErrorMinCount = ALLOWABLE_ERROR_MIN_COUNT;
+  skipCommand = COMMAND_SKIP;
 }

@@ -1,38 +1,29 @@
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Song } from '../interface';
+import { inject, Injectable, Signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, shareReplay, take } from 'rxjs/operators';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Song } from '../interface';
+import { SONGS_URL } from '../const';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SongsListService {
-  public songs$: Observable<Song[]>;
+  songs: Signal<Song[]>;
 
-  constructor(
-    private httpClient: HttpClient,
-  ) {
-    this.songs$ = this.loadSongs().pipe(shareReplay(1));
+  private httpClient = inject(HttpClient);
+
+  constructor() {
+    this.songs = toSignal(this.httpClient.get<Song[]>(SONGS_URL), { initialValue: [] });
   }
 
-  getListByFilter(input: string): Observable<Song[]> {
-    const search = input.toLowerCase();
-    return this.songs$.pipe(
-      map(list => !search ? list : list.filter(item => {
-        return item.name.toLowerCase().includes(search) || item.artist.toLowerCase().includes(search);
-      }))
-    );
-  }
+  filter(songs: Song[], input: string): Song[] {
+    const search = input.trim().toLowerCase();
 
-  getSong(id: number): Observable<Song> {
-    return this.songs$.pipe(
-      take(1),
-      map(list => list.find(it => it.id === id)),
-    );
-  }
+    if (!search) {
+      return songs;
+    }
 
-  private loadSongs(): Observable<Song[]> {
-    return this.httpClient.get<Song[]>('./assets/songs/songs.json');
+    return songs.filter((song) => song.name.toLowerCase().includes(search)
+      || song.artist.toLowerCase().includes(search));
   }
 }

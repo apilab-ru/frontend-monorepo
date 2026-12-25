@@ -1,9 +1,9 @@
-// The Web Speech recognition API is not part of the TypeScript DOM lib.
+// TypeScript's DOM lib ships the recognition event types, but not the recognizer itself.
 interface SpeechRecognition extends EventTarget {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
-  onresult: ((event: any) => void) | null;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
   start(): void;
   stop(): void;
   abort(): void;

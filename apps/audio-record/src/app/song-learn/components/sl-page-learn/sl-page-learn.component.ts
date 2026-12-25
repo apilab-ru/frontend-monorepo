@@ -1,41 +1,37 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
-import { SongsListService } from '../../services/songs-list.service';
-import { Observable, of } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject, input, Signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatOption, MatSelect } from '@angular/material/select';
 import { Song } from '../../interface';
-import { map, switchMap } from 'rxjs/operators';
-import { ActivatedRoute, Router } from '@angular/router';
+import { SongsListService } from '../../services/songs-list.service';
+import { SongProgressComponent } from '../song-progress/song-progress.component';
 
 @Component({
   selector: 'sl-page-learn',
-  standalone: false,
+  imports: [MatFormField, MatLabel, MatSelect, MatOption, SongProgressComponent],
   templateUrl: './sl-page-learn.component.html',
   styleUrls: ['./sl-page-learn.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SlPageLearnComponent implements OnInit {
-  songs$: Observable<Song[]>;
+export class SlPageLearnComponent {
+  id = input<string>();
 
-  currentSongId$: Observable<number | null>;
-  currentSong$: Observable<Song | null>;
+  currentSongId = computed(() => {
+    const id = Number(this.id());
 
-  constructor(
-    private songsListService: SongsListService,
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
-  ) {
-  }
+    return Number.isInteger(id) && id > 0 ? id : null;
+  });
+  currentSong = computed(() => this.songs().find((song) => song.id === this.currentSongId()) ?? null);
+  songs: Signal<Song[]>;
 
-  ngOnInit(): void {
-    this.songs$ = this.songsListService.songs$;
-    this.currentSongId$ = this.activatedRoute.params.pipe(
-      map(param => param?.id ? +param.id : null),
-    );
-    this.currentSong$ = this.currentSongId$.pipe(
-      switchMap(id => !id ? of(null) : this.songsListService.getSong(id)),
-    );
+  private songsListService = inject(SongsListService);
+  private router = inject(Router);
+
+  constructor() {
+    this.songs = this.songsListService.songs;
   }
 
   selectSong(songId: number): void {
-    this.router.navigate(['./learn', songId]);
+    this.router.navigate(['/learn', songId]);
   }
 }

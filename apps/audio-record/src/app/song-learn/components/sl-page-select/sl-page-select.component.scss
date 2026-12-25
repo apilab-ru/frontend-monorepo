@@ -29,17 +29,27 @@
 }
 
 .item {
+  display: block;
   width: 200px;
   position: relative;
+  padding: 0;
   cursor: pointer;
-  outline: none;
   transition: 0.3s;
   border: 3px solid rgba(0, 0, 0, 0);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 
   @include isMobile() {
     display: flex;
     align-items: center;
     width: 100%;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3f51b5;
+    outline-offset: 2px;
   }
 
   &.-selected {
@@ -51,6 +61,7 @@
 }
 
 .album {
+  display: block;
   width: 100%;
   border-radius: 5px;
 
@@ -60,6 +71,8 @@
 }
 
 .info {
+  display: block;
+
   @include isMobile() {
     margin-left: 10px;
   }
@@ -68,4 +81,9 @@
 .search-field {
   width: 420px;
   max-width: 100%;
+}
+
+.name,
+.artist {
+  display: block;
 }

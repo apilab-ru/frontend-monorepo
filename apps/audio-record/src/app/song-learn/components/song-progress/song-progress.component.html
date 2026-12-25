@@ -1,66 +1,87 @@
 <div class="progress">
   <div class="progress-bar">
     <div class="progress-bar-label">
-      {{ currentStep$ | async }} / {{ currentSong.original.length }}
+      {{ currentStep() }} / {{ stepsCount() }}
     </div>
-    <div class="progress-bar-state" [style.width.%]="progressPercents$ | async"></div>
+    <div class="progress-bar-state" [style.width.%]="progressPercents()"></div>
   </div>
 
   <div class="step-select">
-    <button mat-mini-fab color="primary" class="step-control-icon" (click)="decreaseStep()">-</button>
-    <input class="step-input" type="number" [ngModel]="currentStep$ | async" (ngModelChange)="onUpdateStep($event)">
-    <button mat-mini-fab color="primary" class="step-control-icon" (click)="increaseStep()">+</button>
+    <button
+      matMiniFab
+      color="primary"
+      type="button"
+      class="step-control"
+      aria-label="Previous line"
+      (click)="decreaseStep()"
+    >
+      -
+    </button>
+    <input
+      #stepInput
+      class="step-input"
+      type="number"
+      min="1"
+      aria-label="Current line"
+      [max]="stepsCount()"
+      [value]="currentStep()"
+      (change)="setStep(stepInput.valueAsNumber)"
+    >
+    <button
+      matMiniFab
+      color="primary"
+      type="button"
+      class="step-control"
+      aria-label="Next line"
+      (click)="increaseStep()"
+    >
+      +
+    </button>
   </div>
 
   <div class="speech">
-    <div class="current-line" *ngIf="currentLine$ | async">
-      <span class="text-control">Say:</span> {{ currentLine$ | async }}
-    </div>
+    @if (currentLine(); as line) {
+      <div class="current-line">
+        <span class="text-control">Say:</span> {{ line }}
+      </div>
+    }
     <div class="current-speech">
-      <span class="text-control">You say:</span> {{ currentSpeech$ | async }}
+      <span class="text-control">You say:</span> {{ currentSpeech() }}
     </div>
   </div>
 
-  <div [formGroup]="formConfig" class="config">
-    <mat-checkbox class="checkbox" formControlName="sayHitPercent">Say hit percent</mat-checkbox>
-    <mat-checkbox class="checkbox" formControlName="sayIntro">Say intro</mat-checkbox>
+  <div class="config">
+    <mat-checkbox
+      [checked]="config().sayHitPercent"
+      (change)="updateConfig({ sayHitPercent: $event.checked })"
+    >
+      Say hit percent
+    </mat-checkbox>
+    <mat-checkbox
+      [checked]="config().sayIntro"
+      (change)="updateConfig({ sayIntro: $event.checked })"
+    >
+      Say intro
+    </mat-checkbox>
   </div>
 
   <div class="controls">
-    <button
-      *ngIf="!(isProgress$ | async)"
-      class="control-button"
-      mat-raised-button
-      color="primary"
-      (click)="start()"
-    >
-      Play
-    </button>
-    <button
-      *ngIf="(isProgress$ | async)"
-      class="control-button"
-      mat-raised-button
-      color="accent"
-      (click)="pause()"
-    >
-      Pause
-    </button>
-    <button
-      class="control-button -skip"
-      mat-raised-button
-      color="basic"
-      (click)="skip()"
-    >
+    @if (isProgress()) {
+      <button class="control-button" matButton="elevated" color="accent" type="button" (click)="pause()">
+        Pause
+      </button>
+    } @else {
+      <button class="control-button" matButton="elevated" color="primary" type="button" (click)="start()">
+        Play
+      </button>
+    }
+    <button class="control-button -skip" matButton="elevated" type="button" (click)="skip()">
       Skip
     </button>
   </div>
 
   <div class="link-box">
-    <a
-      class="open-song-link"
-      target="_blank"
-      [href]="currentSongLink"
-    >
+    <a class="open-song-link" target="_blank" rel="noopener" [href]="songLink()">
       Open song
     </a>
   </div>

@@ -1,13 +1,10 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
+import { Observable, Subject, take } from 'rxjs';
 import { Lang } from '../const';
-import { BehaviorSubject, Observable } from 'rxjs';
 
-const SpeechRecognition = window.SpeechRecognition
-  || window['webkitSpeechRecognition']
-  || window['mozSpeechRecognition']
-  || window['msSpeechRecognition'];
+const SpeechRecognitionApi = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
-function isMobile(): boolean {
+function isMobileDevice(): boolean {
   return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 }
 
@@ -15,82 +12,76 @@ function isMobile(): boolean {
   providedIn: 'root',
 })
 export class RecognitionService {
-  public listening$: Observable<string>;
-  public isRecognizing: boolean;
+  currentSpeech: Signal<string>;
+  isRecognizing = false;
 
-  private recognition: SpeechRecognition;
-  private transcript: string;
-  private currentSpeech = new BehaviorSubject<string | null>(null);
+  private speech = signal('');
+  private results = new Subject<string>();
+  private recognition: SpeechRecognition | null;
 
-  public currentSpeech$ = this.currentSpeech.asObservable();
-
-  constructor(
-    private ngZone: NgZone,
-  ) {
-    this.recognition = new SpeechRecognition();
-    this.recognition.lang = Lang.en;
-    this.recognition.continuous = true;
-    if (!isMobile()) {
-      this.recognition.interimResults = true;
-      this.recognition.start();
-    }
-
-    /*window.navigator.mediaDevices.getUserMedia({ audio: true, video: false })
-      .then(() => {
-
-      }).catch(() => {
-        alert('Error');
-    });*/
-
-    this.isRecognizing = false;
-    this.transcript = '';
-    this.listening$ = this.getListening();
+  constructor() {
+    this.currentSpeech = this.speech.asReadonly();
+    this.recognition = this.createRecognition();
   }
 
-  private getListening(): Observable<string> {
-    return new Observable(subscribe => {
-      this.do(result => {
-        console.log('handler', result);
-        subscribe.next(result);
-      });
+  /** Starts recognition and emits the first final transcript; recognition stops on unsubscribe. */
+  listen(): Observable<string> {
+    return new Observable<string>((subscriber) => {
+      const subscription = this.results.subscribe(subscriber);
+
+      this.start();
+
       return () => {
-        console.log('un bind');
+        subscription.unsubscribe();
+        this.stop();
       };
-    });
-  }
-
-  start(): void {
-    try {
-      this.recognition.start();
-      this.isRecognizing = true;
-    } catch (e) {
-      alert('Recognition not working!');
-      console.log('e', e);
-    }
-    console.log('Started recognition');
+    }).pipe(take(1));
   }
 
   stop(): void {
-    this.recognition.abort();
+    this.recognition?.abort();
     this.isRecognizing = false;
-    console.log('Stopped recognition');
   }
 
-  private do(handler): void {
-    this.transcript = '';
-    this.recognition.onresult = (event) => {
-      this.onResult(event, handler);
-    };
+  private start(): void {
+    if (!this.recognition) {
+      alert('Speech recognition is not supported in this browser.');
+
+      return;
+    }
+
+    try {
+      this.recognition.start();
+      this.isRecognizing = true;
+    } catch (error) {
+      console.error(error);
+      alert('Recognition not working!');
+    }
   }
 
-  private onResult(event, handler): void {
-    const speech = event.results[event.results.length - 1][0].transcript;
-    console.log('xxx speech', speech);
-    this.ngZone.run(() => {
-      this.currentSpeech.next(speech);
-    });
-    if (event.results[event.results.length - 1].isFinal) {
-      handler(speech);
+  private createRecognition(): SpeechRecognition | null {
+    if (!SpeechRecognitionApi) {
+      return null;
+    }
+
+    const recognition = new SpeechRecognitionApi();
+
+    recognition.lang = Lang.en;
+    recognition.continuous = true;
+    recognition.interimResults = !isMobileDevice();
+    recognition.onresult = (event) => this.handleResult(event);
+
+    return recognition;
+  }
+
+  private handleResult(event: SpeechRecognitionEvent): void {
+    const result = event.results[event.results.length - 1];
+    const transcript = result[0].transcript;
+
+    this.speech.set(transcript);
+
+    if (result.isFinal) {
+      this.results.next(transcript);
     }
   }
 }

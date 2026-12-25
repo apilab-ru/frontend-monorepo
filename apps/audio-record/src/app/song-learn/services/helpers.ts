@@ -6,10 +6,10 @@ interface LevenshteinCosts {
 }
 
 /**
- * @param s1 Исходная строка
- * @param s2 Сравниваемая строка
- * @param costs Веса операций { [replace], [replaceCase], [insert], [remove] }
- * @return Расстояние Левенштейна
+ * @param s1 Source string
+ * @param s2 String to compare with
+ * @param costs Operation costs { [replace], [replaceCase], [insert], [remove] }
+ * @return Levenshtein distance
  */
 export function levenshtein(s1: string, s2: string, costs: LevenshteinCosts = {}): number {
   const l1 = s1.length;

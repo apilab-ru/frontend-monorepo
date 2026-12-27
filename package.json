@@ -17,7 +17,9 @@
     "exs:cabinet:dev": "nx run extension-skeleton-cabinet:build:development --watch",
     "exs:popup:dev": "nx run extension-skeleton-popup:build:development --watch",
     "exs:ts:dev": "webpack --mode development --config ./apps/extension-skeleton/background/webpack.config.js --env=development -w",
-    "start:ui-kit": "nx run ui-kit:storybook"
+    "start:ui-kit": "nx run ui-kit:storybook",
+    "audio-record:start": "nx serve audio-record",
+    "audio-record:build": "nx build audio-record"
   },
   "private": false,
   "dependencies": {

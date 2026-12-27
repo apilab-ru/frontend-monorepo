@@ -1,0 +1,15 @@
+@use "vars" as *;
+
+:host {
+  padding-top: 20px;
+  display: block;
+  max-width: 300px;
+
+  @include isMobile() {
+    max-width: 450px;
+  }
+}
+
+.song-field {
+  width: 100%;
+}

@@ -1,0 +1,89 @@
+@use "vars" as *;
+
+.root {
+  display: flex;
+
+  @include isMobile() {
+    display: block;
+  }
+}
+
+.search-box {
+  max-width: 866px;
+}
+
+.song-box {
+  margin: 10px 0 0 100px;
+  flex: 1;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-gap: 22px;
+
+  @include isMobile() {
+    grid-template-columns: 1fr;
+    grid-gap: 10px;
+  }
+}
+
+.item {
+  display: block;
+  width: 200px;
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  transition: 0.3s;
+  border: 3px solid rgba(0, 0, 0, 0);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  @include isMobile() {
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3f51b5;
+    outline-offset: 2px;
+  }
+
+  &.-selected {
+    background: #042e64;
+    border-radius: 5px;
+    color: #fff;
+    border: 3px solid #042e64;
+  }
+}
+
+.album {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+
+  @include isMobile() {
+    width: 40px;
+  }
+}
+
+.info {
+  display: block;
+
+  @include isMobile() {
+    margin-left: 10px;
+  }
+}
+
+.search-field {
+  width: 420px;
+  max-width: 100%;
+}
+
+.name,
+.artist {
+  display: block;
+}

@@ -1,0 +1,32 @@
+@use "vars" as *;
+
+.root {
+  padding: 20px;
+
+  @include isMobile() {
+    padding: 16px;
+  }
+}
+
+.header {
+  display: flex;
+  gap: 10px;
+}
+
+.link {
+  &.-active {
+    background-color: #fff !important;
+    color: rgba(0, 0, 0, 0.87) !important;
+    cursor: initial;
+  }
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.content {
+  display: block;
+  margin-top: 16px;
+}

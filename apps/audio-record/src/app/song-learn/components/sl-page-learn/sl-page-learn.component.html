@@ -1,0 +1,14 @@
+<mat-form-field class="song-field">
+  <mat-label>Song</mat-label>
+  <mat-select [value]="currentSongId()" (selectionChange)="selectSong($event.value)">
+    @for (song of songs(); track song.id) {
+      <mat-option [value]="song.id">
+        {{ song.name }} / {{ song.artist }}
+      </mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+@if (currentSong(); as song) {
+  <sl-song-progress [song]="song" />
+}

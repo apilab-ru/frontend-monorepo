@@ -1,6 +1,8 @@
 # Audio Record (Songs Learning)
 
-An app for learning English songs line by line: https://record.apilab.ru/intro
+An app for learning English songs line by line
+
+![Main](src/specs/main.png)
 
 ## How it works
 
